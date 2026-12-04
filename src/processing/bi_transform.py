@@ -35,11 +35,12 @@ def cleaning_bi_records(bi_records):
             rejected.append(record)
             continue
         try:
+            record["rate_date_raw"] = record["Tanggal"]
             parsed = datetime.strptime(record["Tanggal"],"%Y-%m-%dT%H:%M:%S%z")
-            record["rate_date"] = parsed.strftime("%Y-%m-%d")                    # hint 1
+            record["rate_date"] = parsed.strftime("%Y-%m-%d")                    
             record["Nilai Beli"] = float(record["Nilai Beli"])
             record["Nilai Jual"] = float(record["Nilai Jual"])
-            if record["Nilai Beli"] <= 0 or record["Nilai Jual"] <= 0:                                       # hint 2
+            if record["Nilai Beli"] <= 0 or record["Nilai Jual"] <= 0:                                       
                 raise ValueError("non-positive rate")
             record["ingested_at_utc"] = ingested_at
             cleaned.append(record)

@@ -49,3 +49,13 @@ gcloud-key.json
 # Build artifacts
 build/
 dist/
+
+# DBT
+dbt/ihsg_warehouse/target/
+dbt/ihsg_warehouse/logs/
+dbt/ihsg_warehouse/dbt_packages/
+
+# Secret
+*.json.key
+*-sa.json
+secrets/

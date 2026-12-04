@@ -1,0 +1,113 @@
+version: 2
+
+sources:
+  - name: ihsg_pipeline_sources
+    description: "Sources needed to analyses IHSG trend"
+    schema: ihsg_warehouse
+    tables:
+      - name: raw_ihsg_daily
+      - name: raw_bi_jisdor
+      - name: raw_cnn_articles
+
+models: 
+  - name: stg_ihsg_daily
+    description: "Staging model for daily IHSG data"
+    columns:
+    - name: trade_date
+      description: "Parsed trading date"
+      tests:
+        - unique
+        - not_null
+    - name: open
+      description: "IHSG opening index value for the trading day"
+      tests: 
+        - not_null
+    - name: high
+      description: "Highest IHSG index value during the trading day"
+      tests:
+        - not_null
+    - name: low
+      description: "Lowest IHSG index value during the trading day"
+      tests:
+        - not_null
+    - name: close
+      description: "IHSG closing index value for the trading day"
+      tests:
+        - not_null
+    - name: volume
+      description: "Total trading volume for the trading day"
+      tests:
+        - not_null
+    - name: ingested_at_utc
+      description: "Timestamp when the record was ingested into the pipeline"
+      tests:
+        - not_null
+    - name: trade_date_raw
+      description: "Original trading date string from the source"
+      tests:
+        - not_null
+
+  - name: stg_cnn_articles
+    description: "Staging Model for CNN Articles"
+    columns:
+      - name: guid
+        description: "Unique identifier for each CNN article"
+        tests:
+          - unique
+          - not_null
+      - name: title
+        description: "Title of the CNN article"
+        tests:
+          - not_null
+      - name: link
+        description: "Original URL of the CNN article"
+        tests:
+          - not_null
+      - name: pub_date_raw
+        description: "Original publication date string from the RSS feed"
+        tests:
+          - not_null
+      - name: published_utc
+        description: "Publication timestamp converted to UTC"
+        tests:
+          - not_null
+      - name: ingested_at_utc
+        description: "Timestamp when the record was ingested into the pipeline"
+
+  - name: stg_bi_jisdor
+    description: "Staging Model for BI Jisdor"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - rate_date
+              - currency
+    columns:
+      - name: rate_date
+        description: "Parsed Currency Rate Date"
+        tests:
+          - not_null
+      - name: currency
+        description: "Standardized system of money"
+        tests:
+          - not_null
+      - name: buy_rate
+        description: "Buying rate of the currency against IDR"
+        tests:
+          - not_null
+      - name: sell_rate
+        description: "Selling rate of the currency against IDR"
+        tests:
+          - not_null
+      - name: rate_date_raw
+        description: "Original date string received from Bank Indonesia"
+        tests:
+          - not_null
+      - name: ingested_at_utc
+        description: "Timestamp when the record was ingested into the pipeline"
+        tests:
+          - not_null
+    
+
+
+

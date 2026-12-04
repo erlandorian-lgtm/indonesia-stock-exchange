@@ -1,0 +1,221 @@
+version: 2
+
+models:
+  - name: fact_event_impact
+    description: >
+      Fact table measuring the impact of verified market events on the
+      Jakarta Composite Index (IHSG). Each row represents one event and
+      includes market performance at D0, D+1, D+5, and D+20, cumulative
+      returns relative to the pre-event closing price, and recovery metrics.
+
+    columns:
+      - name: event_id
+        description: Unique identifier for each verified market event.
+        tests:
+          - unique
+          - not_null
+
+      - name: event_name
+        description: Name or headline describing the market event.
+        tests:
+          - not_null
+
+      - name: event_category
+        description: >
+          Classification of the event, such as market structure,
+          domestic policy, tax, central bank, or global events.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - market_structure
+                  - domestic_policy
+                  - tax
+                  - central_bank
+                  - global
+
+      - name: confidence
+        description: Confidence level assigned during manual event verification.
+        tests:
+          - not_null
+
+      - name: added_after_move
+        description: >
+          Indicates whether the event was added to the verified event list
+          after the related market movement had already occurred.
+        tests:
+          - not_null
+
+      - name: day0_date
+        description: >
+          First eligible IHSG trading date used as the event's impact day (D0).
+        tests:
+          - not_null
+
+      - name: pre_event_close
+        description: IHSG closing value on the trading day immediately before D0.
+        tests:
+          - not_null
+
+      - name: close_d0
+        description: IHSG closing value on the event impact day (D0).
+        tests:
+          - not_null
+
+      - name: close_d1
+        description: IHSG closing value one trading day after D0.
+
+      - name: close_d5
+        description: IHSG closing value five trading days after D0.
+
+      - name: close_d20
+        description: IHSG closing value twenty trading days after D0.
+
+      - name: cum_return_d0_pct
+        description: >
+          Cumulative IHSG percentage return at D0 relative to the
+          pre-event closing value.
+
+      - name: cum_return_d1_pct
+        description: >
+          Cumulative IHSG percentage return at D+1 relative to the
+          pre-event closing value.
+
+      - name: cum_return_d5_pct
+        description: >
+          Cumulative IHSG percentage return at D+5 relative to the
+          pre-event closing value.
+
+      - name: cum_return_d20_pct
+        description: >
+          Cumulative IHSG percentage return at D+20 relative to the
+          pre-event closing value.
+
+      - name: recovery_date
+        description: >
+          First trading date when IHSG closes at or above the pre-event
+          closing value, provided IHSG declined on D0.
+
+      - name: recovery_days
+        description: >
+          Number of trading days from D0 until recovery. Null when D0
+          had no decline or recovery has not yet occurred.
+
+      - name: recovery_status
+        description: >
+          Recovery classification: no_drop if IHSG did not decline on D0,
+          recovered if it later regained the pre-event close, or
+          not_recovered if it has not yet done so.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - no_drop
+                  - recovered
+                  - not_recovered
+
+      - name: has_full_window
+        description: >
+          Indicates whether twenty trading days of market data are
+          available after D0.
+        tests:
+          - not_null
+      - name: recovery_pct_d5
+        description: "Percentage of the initial D0 decline recovered by the fifth trading day. Values above 100 indicate IHSG exceeded its pre-event close."
+      - name: recovery_pct_d20
+        description: "Percentage of the initial D0 decline recovered by the twentieth trading day. Values above 100 indicate IHSG exceeded its pre-event close."
+
+  - name: fct_market_day
+    description: >
+        Daily IHSG market performance fact table containing daily returns,
+        USD/IDR exchange rates, and rolling 60-trading-day volatility metrics.
+        The rolling volatility baseline excludes the current trading day.
+
+    columns:
+      - name: trade_date
+        description: Trading date of the IHSG market data.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: open
+        description: IHSG opening index value.
+
+      - name: high
+        description: Highest IHSG index value during the trading day.
+
+      - name: low
+        description: Lowest IHSG index value during the trading day.
+
+      - name: close
+        description: IHSG closing index value.
+
+      - name: volume
+        description: Total IHSG trading volume for the day.
+
+      - name: previous_close
+        description: IHSG closing value from the previous trading day.
+
+      - name: daily_return
+        description: >
+          Daily IHSG return calculated as the difference between current
+          and previous closing values divided by the previous closing value.
+
+      - name: trading_day_index
+        description: Sequential index identifying each trading day.
+
+      - name: usd_idr_rate
+        description: BI JISDOR USD/IDR exchange rate for the trading date.
+
+      - name: rolling_stddev_60d
+        description: >
+          Sample standard deviation of daily_return over the previous
+          60 trading days, excluding the current trading day.
+          NULL when insufficient historical observations are available.
+
+      - name: daily_return_zscore
+        description: >
+          Daily return divided by the previous 60-trading-day rolling
+          standard deviation. Measures the magnitude of the daily market
+          movement relative to recent volatility.
+
+  - name: dim_date
+    description: >
+      Calendar dimension containing date attributes for time-based
+      analysis across the warehouse.
+
+    columns:
+      - name: date_key
+        description: Calendar date used to join fact tables.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: year
+        description: Calendar year.
+
+      - name: quarter
+        description: Calendar quarter (1-4).
+
+      - name: month
+        description: Calendar month number (1-12).
+
+      - name: month_name
+        description: Full calendar month name.
+
+      - name: week_of_year
+        description: Week number within the calendar year.
+
+      - name: day_of_month
+        description: Day number within the month (1-31).
+
+      - name: day_of_week
+        description: Day of the week (Sunday=1, Saturday=7).
+
+      - name: day_name
+        description: Full weekday name.
+
+      - name: is_weekend
+        description: Indicates whether the date falls on Saturday or Sunday.

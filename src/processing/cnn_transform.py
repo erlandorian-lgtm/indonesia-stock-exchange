@@ -12,7 +12,7 @@ def parse_items(channel, existing_guids):
         article = {
             "title" : item.findtext("title", default="").strip(),
             "link" : item.findtext("link", default="").strip(),
-            "pubDate" : item.findtext("pubDate", default="").strip(),
+            "pub_date_raw" : item.findtext("pubDate", default="").strip(),
             "guid" : item.findtext("guid", default="").strip()
         }
         if article["guid"] not in existing_guids:
@@ -39,7 +39,7 @@ def cleaning_articles(new_articles):
     ingested_at = datetime.now(timezone.utc).isoformat()
 
     for article in new_articles:
-        required_fields = ["title", "link", "pubDate", "guid"]
+        required_fields = ["title", "link", "pub_date_raw", "guid"]
         
         if not all(article[field] for field in required_fields):
             article["rejected_at_utc"] = datetime.now(timezone.utc).isoformat()
@@ -47,7 +47,7 @@ def cleaning_articles(new_articles):
             rejected_articles.append(article)
             continue
         try:
-            parsed_date = parsedate_to_datetime(article["pubDate"])
+            parsed_date = parsedate_to_datetime(article["pub_date_raw"])
 
             if parsed_date is None:
                 raise ValueError("invalid publication date")

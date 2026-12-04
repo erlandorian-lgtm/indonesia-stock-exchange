@@ -1,7 +1,6 @@
 import json
 import os
 import psycopg
-from email.utils import parsedate_to_datetime
 from datetime import timezone, datetime
 from pathlib import Path
 
@@ -27,15 +26,17 @@ def main():
             cur.executemany(
                 """
                 INSERT INTO ihsg_daily (
-                    trade_date, open, high, low, close, volume, 
-                    ingested_at_utc
+                    trade_date, trade_date_raw, open, high, low, close,  
+                    volume, ingested_at_utc
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (trade_date) DO NOTHING
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (trade_date) DO 
+                UPDATE SET 
+                    trade_date_raw = EXCLUDED.trade_date_raw
                 """,
                 [
                     (
-                        r["Date"], r["Open"], r["High"],
+                        r["trade_date"], r["trade_date_raw"], r["Open"], r["High"],
                         r["Low"], r["Close"], r["Volume"],
                         r["ingested_at_utc"]
                     )
@@ -50,15 +51,17 @@ def main():
             cur.executemany(
                 """
                 INSERT INTO bi_jisdor (
-                    rate_date, currency, buy_rate, sell_rate,
+                    rate_date, rate_date_raw, currency, buy_rate, sell_rate,
                     ingested_at_utc
                 )
-                VALUES (%s, %s, %s, %s, %s)
-                ON CONFLICT (rate_date, currency) DO NOTHING
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (rate_date, currency) 
+                DO UPDATE SET 
+                    rate_date_raw = EXCLUDED.rate_date_raw
                 """, 
                 [
                     (
-                        r["rate_date"], r["Mata Uang"], r["Nilai Beli"],
+                        r["rate_date"], r["rate_date_raw"], r["Mata Uang"], r["Nilai Beli"],
                         r["Nilai Jual"], r["ingested_at_utc"]
                     )
                     for r in bi_records
@@ -76,12 +79,16 @@ def main():
                 ingested_at_utc
                 )
                 VALUES (%s, %s, %s, %s, %s, %s)
-                ON CONFLICT (guid) DO NOTHING
+                ON CONFLICT (guid) 
+                DO UPDATE SET 
+                    pub_date_raw = EXCLUDED.pub_date_raw,
+                    published_utc = EXCLUDED.published_utc
                 """,
                 [
                     (r["guid"], r["title"], r["link"],
-                     r["pubDate"], parsedate_to_datetime(r["pubDate"]).astimezone(timezone.utc),
-                     datetime.now(timezone.utc)
+                     r["pub_date_raw"], 
+                     r["published_utc"],
+                     r.get("ingested_at_utc") or datetime.now(timezone.utc)
                     )
                     for r in cnn_records
                 ]

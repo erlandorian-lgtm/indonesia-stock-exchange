@@ -1,0 +1,25 @@
+category,pattern
+market_structure,\bmsci\b
+market_structure,\bfree float\b
+market_structure,\bmanipulasi saham\b
+market_structure,\bsaham gorengan\b
+market_structure,\bsuspensi saham\b
+market_structure,\bdelisting\b
+market_structure,\btransparansi pasar\b
+market_structure,\baturan bursa\b
+tax,\bpajak\b
+tax,\bdjp\b
+tax,\bcukai\b
+tax,\bbea cukai\b
+central_bank,\bbi rate\b
+central_bank,\bbank indonesia\b
+central_bank,\bsuku bunga\b
+global,\bthe fed\b
+global,\bfederal reserve\b
+global,\btarif as\b
+global,\bhormuz\b
+global,\bhouthi\b
+domestic_policy,\bsubsidi\b
+domestic_policy,\bapbn\b
+domestic_policy,\bdefisit anggaran\b
+domestic_policy,\bbelanja negara\b

@@ -2,8 +2,6 @@ import pandas as pd
 from datetime import datetime, timezone
 from pathlib import Path
 from scripts.saveandload import save_json
-from email.utils import parsedate_to_datetime
-
 
 raw_data = Path("data/raw/ihsg/ihsg_daily.csv")
 output_path = Path("data/processed/ihsg_processed.json")
@@ -32,7 +30,8 @@ def clean_ihsg_records(df):
             if record["Low"] > min(record["Open"], record["Close"]):
                 raise ValueError("low price above open or close")
 
-            record["Date"] = record["Date"].strftime("%Y-%m-%d")
+            record["trade_date"] = record["Date"].strftime("%Y-%m-%d")
+            record.pop("Date")
             record["ingested_at_utc"] = ingested_at
             cleaned.append(record)
 
@@ -45,6 +44,8 @@ def clean_ihsg_records(df):
 
 def main():
     df = pd.read_csv(raw_data)
+
+    df["trade_date_raw"] = df["Date"].astype(str)
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
 
     # Reject invalid dates
@@ -62,12 +63,13 @@ def main():
     # Remove duplicate dates, keeping the first record
     cleaned_df = pd.DataFrame(cleaned)
     if not cleaned_df.empty:
-        cleaned_df = cleaned_df.drop_duplicates(subset=["Date"], keep="first")
+        cleaned_df = cleaned_df.drop_duplicates(subset=["trade_date"], keep="first")
         cleaned = cleaned_df.to_dict(orient="records")
 
     save_json(cleaned, output_path)
     save_json(rejected, rejected_output_path)
 
+    print(f"Extracted all the data | Cleaned : {len(cleaned)}, Rejected : {len(rejected)}")
 
 if __name__ == "__main__":
     main()

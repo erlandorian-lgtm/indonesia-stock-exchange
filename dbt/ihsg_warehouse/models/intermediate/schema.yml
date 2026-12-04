@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: int_event_candidates
+    description: "CNN articles automatically identified as potential market-moving event candidates."
+    columns:
+      - name: guid
+        description: "Unique identifier of the CNN article."
+        tests:
+          - not_null
+      - name: title
+        tests:
+          - not_null
+      - name: link
+        tests:
+          - not_null
+      - name: category
+        description: "Event category matched by the keyword map."
+        tests:
+          - not_null
+      - name: matched_pattern
+        description: "Keyword patterns that matched the article title."
+        tests:
+          - not_null
+      - name: published_utc
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - guid
+              - category
+  
+  - name: int_event_day0
+    description: "Maps each verified market event to its first eligible IHSG trading day."
+    columns:
+      - name: event_id
+        description: "Unique identifier for each market event."
+        tests:
+          - unique
+          - not_null
+      - name: event_name
+        tests:
+          - not_null
+      - name: eligible_date
+        tests:
+          - not_null
+      - name: day0_date
+        description: "First available IHSG trading date on or after the eligible date."
+        tests:
+          - not_null
+
+  - name: int_market_day
+    description: "Combines daily IHSG market data with USD/IDR exchange rates and calculates daily market performance."
+    columns:
+      - name: trade_date
+        description: "IHSG trading date."
+        tests:
+          - unique
+          - not_null
+      - name: open
+        tests:
+          - not_null
+      - name: high
+        tests:
+          - not_null
+      - name: low
+        tests:
+          - not_null
+      - name: close
+        tests:
+          - not_null
+      - name: volume
+        tests:
+          - not_null
+      - name: buy_rate
+      - name: sell_rate
+      - name: previous_close
+      - name: daily_return
+      - name: trading_day_index
+        tests:
+          - unique
+          - not_null
+      - name: ingested_at_utc
+        tests:
+          - not_null
+
+  - name: int_news_by_day
+    description: "Converts CNN article publication timestamps into Jakarta calendar dates."
+    columns:
+      - name: guid
+        description: "Unique CNN article identifier."
+        tests:
+          - unique
+          - not_null
+      - name: title
+        tests:
+          - not_null
+      - name: link
+        tests:
+          - not_null
+      - name: published_date
+        tests:
+          - not_null

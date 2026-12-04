@@ -6,3 +6,7 @@ RUN pip install --no-cache-dir \
     "apache-airflow==3.4.0" \
     -r /requirements.txt \
     --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
+
+RUN pip install --no-cache-dir \
+    "dbt-core==1.12.7" \
+    "dbt-bigquery==1.12.4"

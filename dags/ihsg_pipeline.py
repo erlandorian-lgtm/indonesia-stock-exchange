@@ -1,11 +1,17 @@
 from airflow.decorators import dag, task
 from datetime import datetime
 from airflow.providers.smtp.notifications.smtp import SmtpNotifier
+import os 
 
 default_args = {
     "owner" : "erlandobrian",
     "retries" : 2,
 }
+
+AIRFLOW_ALERT_EMAIL = os.getenv("AIRFLOW_ALERT_EMAIL")
+
+if not AIRFLOW_ALERT_EMAIL:
+    raise ValueError("AIRFLOW_ALERT_EMAIL is not configured")
 
 @dag(
     dag_id="ihsg_pipeline",
@@ -15,8 +21,8 @@ default_args = {
     catchup=False,
     tags=["ihsg","data-engineering"],
     on_failure_callback=SmtpNotifier(
-        to="erlando.rian@gmail.com",
-        from_email="erlando.rian@gmail.com",
+        to=AIRFLOW_ALERT_EMAIL,
+        from_email=AIRFLOW_ALERT_EMAIL,
         subject="[ALERT] IHSG Pipeline Failed",
         html_content="""
         <h3>IHSG Pipeline Failure</h3>
@@ -62,6 +68,16 @@ def ihsg_pipeline():
         from src.processing.load_to_bigquery import main as load_bigquery_data
         load_bigquery_data()
 
-    extract_data() >> process_data() >> load_data() >> load_bigquery()
+    @task
+    def dbt_build():
+        import subprocess
+
+        subprocess.run(
+            ["dbt", "build"],
+            cwd="/opt/airflow/project/dbt/ihsg_warehouse",
+            check=True
+        )
+
+    extract_data() >> process_data() >> load_data() >> load_bigquery() >> dbt_build()
 
 ihsg_pipeline()

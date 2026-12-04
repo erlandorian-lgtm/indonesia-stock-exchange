@@ -1,0 +1,7 @@
+version: 2
+
+seeds:
+  - name: market_events
+    config:
+      column_types:
+        announced_at_utc: timestamp
