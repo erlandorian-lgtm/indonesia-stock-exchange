@@ -135,7 +135,7 @@ Intermediate models prepare the data for analysis, including:
 ### Data Coverage
 
 - **IHSG historical data:** October 21, 2024 - December 4, 2026
-- **Verified market events:** 11 events (E001–E006)
+- **Verified market events:** 11 events (E001–E011)
 - **Market indicators:** IHSG daily prices, returns, rolling volatility, and USD/IDR JISDOR rates.
 
 ### Key Findings
