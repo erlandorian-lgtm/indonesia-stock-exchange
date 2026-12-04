@@ -134,13 +134,15 @@ Intermediate models prepare the data for analysis, including:
 
 ### Data Coverage
 
-- **IHSG historical data:** [Insert actual start date – end date]
-- **Verified market events:** 6 events (E001–E006)
+- **IHSG historical data:** October 21, 2024 - December 4, 2026
+- **Verified market events:** 11 events (E001–E006)
 - **Market indicators:** IHSG daily prices, returns, rolling volatility, and USD/IDR JISDOR rates.
 
 ### Key Findings
 
-[Add 1–2 findings supported by your Metabase dashboard. For example, describe an observed market movement around a verified event and its subsequent recovery. Include actual percentages or dates where available.]
+- **Macro & Monetary Policy Shocks (`E003`, `E005`):** The sharpest immediate Day-0 declines occurred around central bank decisions. Following the October 29, 2026 Fed FOMC rate hold (`E003`), IHSG fell **-3.49%** on Day 0 (reaching **-4.77%** by D+5) before recovering to its pre-event close after **11 trading days** (November 13, 2026). Similarly, Bank Indonesia's 25 bps rate hike to 6.00% on November 18, 2026 (`E005`) coincided with a **-1.07%** Day-0 drop (**-2.09%** by D+1) and recovered within **7 trading days** (November 27, 2026).
+  
+- **Delayed vs. Immediate Reactions:** Across all 11 tracked events, **6 events** recorded positive Day-0 returns (`no_drop` on Day 0), **3 events** declined on Day 0 and subsequently recovered within 2–11 trading days, and **2 recent December events** (`E008`, `E011`) remained unrecovered within the active observation window (`has_full_window = false`). Even when Day 0 was positive, delayed drawdowns still appeared—such as `E007` and `E010` on October 22, 2026, which gained **+1.12%** on Day 0 before dropping **-4.32%** by D+5.
 
 The analysis focuses on observed market behavior around events and does not establish causal relationships.
 
